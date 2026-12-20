@@ -4572,5 +4572,69 @@ text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1p
         }
 
     </script>
+
+    
+
+
+    <!-- ==================== SMART TELEGRAM DEEP-LINK HANDLER (MOBILE + LAPTOP v5) ==================== -->
+    <script>
+        (function initSmartTelegramLinks() {
+            const TG_USERNAME = "QuickCashShift";
+            const TG_WEB_URL = "https://t.me/" + TG_USERNAME;
+            const TG_APP_URL = "tg://resolve?domain=" + TG_USERNAME;
+
+            function copyUsernameSilently() {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText("@" + TG_USERNAME).catch(() => {});
+                    }
+                } catch (err) {}
+            }
+
+            function openTelegramSmart(e) {
+                copyUsernameSilently();
+                const ua = navigator.userAgent || "";
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+
+                if (isMobile) {
+                    if (e) e.preventDefault();
+                    const started = Date.now();
+                    let fallbackTimer = setTimeout(() => {
+                        if (Date.now() - started < 1600) {
+                            window.open(TG_WEB_URL, "_blank", "noopener,noreferrer");
+                        }
+                    }, 800);
+
+                    const onVisibilityChange = () => {
+                        if (document.hidden) {
+                            clearTimeout(fallbackTimer);
+                            document.removeEventListener("visibilitychange", onVisibilityChange);
+                        }
+                    };
+                    document.addEventListener("visibilitychange", onVisibilityChange);
+
+                    window.location.href = TG_APP_URL;
+                }
+                // Laptop/Desktop: Do NOT preventDefault! Let native <a href="https://t.me/QuickCashShift" target="_blank" rel="noopener noreferrer"> open directly without popup blockers.
+            }
+
+            function bindAllTelegramLinks() {
+                document.querySelectorAll('a[href*="t.me/QuickCashShift"], a[href^="tg:"]').forEach((link) => {
+                    link.setAttribute("href", TG_WEB_URL);
+                    link.setAttribute("target", "_blank");
+                    link.setAttribute("rel", "noopener noreferrer");
+                    link.removeEventListener("click", openTelegramSmart);
+                    link.addEventListener("click", openTelegramSmart);
+                });
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", bindAllTelegramLinks);
+            } else {
+                bindAllTelegramLinks();
+            }
+        })();
+    </script>
+
 </body>
 </html>
